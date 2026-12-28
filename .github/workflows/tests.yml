@@ -34,4 +34,4 @@ jobs:
         with:
           node-version: 24
       - name: Tests
-        run: node --test tests/malloc-debug.test.js
+        run: node --test tests/*.test.js

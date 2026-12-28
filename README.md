@@ -2,6 +2,8 @@
 
 An educational project exploring Windows executable internals, PE structures, IAT hooking, and memory allocation debugging.
 
+**[Try it in your browser](https://retr0sity.github.io/malloc-debug/)**: a switchboard that shows how the hooks work.
+
 ## Overview
 
 This project focuses on understanding the Portable Executable (PE) format and using the Import Address Table (IAT) to monitor memory allocation functions in a running Windows executable.
