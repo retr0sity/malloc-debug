@@ -100,7 +100,7 @@ thunk-&gt;u1.Function = (ULONG_PTR)address;</code></pre>
     allocations[i].address, allocations[i].size);</code></pre>
 
 <h2>Special cases</h2>
-<p>Following the normal calls was the easy part. These situations took more work, and each has its own test:</p>
+<p>Following the normal calls was the easy part. These situations took more work, and the tests go through them:</p>
 <ul>
   <li><b>realloc fails.</b> The old block still exists, so it stays on the list.</li>
   <li><b>realloc to zero bytes.</b> Windows frees the block, so it isn't reported as a leak.</li>
