@@ -14,27 +14,26 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.6 Schibsted, system-ui, sans-serif; }
-.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
-.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 a { color: var(--link); text-underline-offset: 3px; }
 h1, h2, h3, p, dl, ul, ol, pre { margin: 0; }
-h1 { font-size: clamp(2.3rem, 6vw, 4.2rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; max-width: 15ch; text-wrap: balance; }
-h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.12; letter-spacing: -.025em; font-weight: 750; text-wrap: balance; }
-h3 { font-size: 1.2rem; line-height: 1.3; font-weight: 700; }
+h1 { font-size: clamp(2.1rem, 5vw, 2.75rem); line-height: 1.15; letter-spacing: -.02em; font-weight: 750; }
+h2 { font-size: 1.55rem; line-height: 1.25; letter-spacing: -.012em; font-weight: 700; margin-top: 60px; }
 code, pre { font-family: var(--mono); font-size: .8em; }
 p code { background: color-mix(in srgb, var(--link) 12%, transparent); padding: .12em .35em; border-radius: 4px; }
 pre { overflow-x: auto; line-height: 1.75; }
 pre code { font-size: 1em; }
 :focus-visible { outline: 3px solid var(--malloc); outline-offset: 3px; border-radius: 4px; }
 
-.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 20px; }
-.top a { color: inherit; text-decoration: none; }
-.top nav { display: flex; gap: clamp(14px, 3vw, 28px); }
-.top nav a:hover { text-decoration: underline; }
-.name { font: 600 .9rem var(--mono); }
-
-.hero { padding-block: clamp(28px, 5vw, 60px) clamp(28px, 4vw, 44px); display: grid; grid-template-columns: 3fr 2fr; gap: 24px 48px; align-items: end; }
-.lead { font-size: 1.15rem; color: var(--soft); max-width: 62ch; }
+/* One column of text; the demonstration is wider */
+.top, main > * { width: min(700px, 100% - 40px); margin-inline: auto; }
+.top { display: flex; justify-content: space-between; gap: 16px; padding-block: 22px; font-size: 1rem; }
+main { padding: 34px 0 80px; }
+main > p, main > ul:not(.dlls) { margin-top: 16px; }
+main > ul:not(.dlls) { padding-left: 1.2em; } main > ul:not(.dlls) li + li { margin-top: 8px; }
+main > pre, main > ol, main > .dlls { margin-top: 22px; }
+main > .sub { margin-top: 6px; font-size: 1.2rem; line-height: 1.45; color: var(--soft); }
+main > .wide { width: min(1080px, 100% - 40px); margin-top: 32px; }
+main > pre + p, main > ol + p { margin-top: 22px; }
 
 /* The switchboard */
 .demo { background: var(--panel); color: var(--panel-ink); border-radius: 18px; overflow: hidden; }
@@ -85,48 +84,27 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 #output .bad { color: #ffb19d; }
 .note { margin-top: 14px; font-size: .95rem; color: var(--soft); max-width: 78ch; }
 
-/* The explanation */
-main > section { margin-bottom: clamp(72px, 10vw, 128px); }
-main > .hero { margin-bottom: 0; }
-h2 + .lead { margin-top: 14px; }
-.how .step { display: grid; grid-template-columns: 2fr 3fr; gap: 20px 56px; align-items: center; padding-block: 34px; border-top: 1.5px solid var(--line); }
-.how .step:first-of-type { margin-top: 40px; }
-.step p { margin-top: 10px; color: var(--soft); max-width: 48ch; }
-.step pre, .run pre { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 18px 20px; font-size: .74rem; }
+main > pre { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 18px 20px; font-size: .76rem; }
 .chain { list-style: none; padding: 0; display: grid; gap: 8px; font-size: .95rem; }
 .chain li { display: grid; grid-template-columns: 92px 1fr auto; gap: 14px; align-items: baseline; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 16px; }
-.chain li:nth-child(2) { margin-left: 5%; } .chain li:nth-child(3) { margin-left: 10%; } .chain li:nth-child(4) { margin-left: 15%; background: var(--malloc); border-color: var(--malloc); color: #1d1602; }
+.chain li:last-child { background: var(--malloc); border-color: var(--malloc); color: #1d1602; }
 .chain b, .chain i { font: 600 .82rem var(--mono); }
 .dlls { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; font: 500 .8rem var(--mono); }
 .dlls li { padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 10px; color: var(--soft); }
 .dlls .hit { background: var(--panel); border-color: var(--panel); color: var(--panel-ink); }
 .dlls .hit span { color: var(--malloc); display: block; font-size: .92em; margin-top: 2px; }
-.cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 40px; margin-top: 36px; }
-.cases dt { font-weight: 700; }
-.cases dd { margin: 4px 0 0; color: var(--soft); }
-.run { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; align-items: start; }
-.run > * { min-width: 0; }
-.run p, .run pre { margin-top: 12px; }
-.run h2 + p { color: var(--soft); }
-.run div:first-child h3 { margin-top: 28px; }
-.run ul { padding-left: 1.2em; margin-top: 8px; color: var(--soft); }
-.run .real { background: var(--panel); border-color: var(--panel); color: var(--panel-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+main > .real { background: var(--panel); border-color: var(--panel); color: var(--panel-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
 .real b { color: var(--malloc); font-weight: 500; }
-footer { border-top: 1.5px solid var(--line); padding-block: 26px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; color: var(--soft); }
 
 @media (max-width: 860px) {
-  .hero, .how .step, .run { grid-template-columns: minmax(0, 1fr); }
   .desk { grid-template-columns: minmax(0, 1fr); }
   .desk > div + div { border-left: 0; border-top: 1.5px solid var(--panel-line); }
   #output { height: 190px; }
-  .cases { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 560px) {
-  .cases { grid-template-columns: 1fr; gap: 20px; }
-  .top nav a:first-child { display: none; }
   .bar .main { flex: 1 1 100%; }
   .bar button { flex: 1; }
   .bar p { flex-basis: 100%; padding-left: 0; min-height: 4.4em; }
-  .chain li { margin-left: 0 !important; grid-template-columns: 76px 1fr auto; padding-inline: 12px; }
+  .chain li { grid-template-columns: 76px 1fr auto; padding-inline: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
