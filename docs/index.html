@@ -17,17 +17,23 @@
 <script src="board.js" defer></script>
 </head>
 <body>
-<header class="top"><a href="https://retr0sity.github.io/">Ioannis Karkalas</a><a href="https://github.com/retr0sity/malloc-debug">Code on GitHub</a></header>
+<header class="top wrap">
+  <a class="name" href="#start">malloc-debug</a>
+  <nav><a href="#how">How it works</a><a href="#run">Run it</a><a href="https://github.com/retr0sity/malloc-debug">Code</a></nav>
+</header>
 
-<main>
-<h1>malloc-debug</h1>
-<p class="sub">A small memory leak finder for C programs on Windows, and how it works</p>
+<main id="start">
+<section class="hero wrap">
+  <h1>A small memory leak finder for C programs on Windows</h1>
+  <div class="lead">
+    <p>A C program asks for memory with <code>malloc</code> and gives it back with <code>free</code>. If it forgets to give a block back, that memory is lost until the program ends. This is called a memory leak.</p>
+    <p>I wrote malloc-debug while studying reverse engineering, to learn how a running Windows program can be changed from the inside.</p>
+  </div>
+</section>
 
-<p>A C program asks for memory with <code>malloc</code> and gives it back with <code>free</code>. If it forgets to give a block back, that memory is lost until the program ends. This is called a memory leak.</p>
-<p>I wrote malloc-debug while studying reverse engineering, to learn how a running Windows program can be changed from the inside. It places itself between the program and Windows, writes down every block, and lists the ones that were never freed.</p>
-<p>You can try it here. Press <b>Start watching</b> and see where the cables go. Then press <b>malloc</b> a few times, free one of the blocks, and press <b>Stop and check</b>.</p>
-
-<section class="wide" aria-label="Interactive demonstration">
+<section class="wrap" aria-labelledby="demo-title">
+  <h2 id="demo-title" class="hidden">Try it</h2>
+  <p class="try">Press <b>Start watching</b> and see where the cables go. Then press <b>malloc</b> a few times, free one of the blocks, and press <b>Stop and check</b>.</p>
   <div class="demo">
     <div class="bar">
       <button id="watch" class="main" type="button">Start watching</button>
@@ -57,67 +63,90 @@
   <p class="note">This is a simulation that follows the same rules as the C code. <a href="https://github.com/retr0sity/malloc-debug/blob/main/tests/website.test.js">A test</a> runs 8,000 random steps through both and compares what they print. The addresses in the table come from a real run.</p>
 </section>
 
-<h2>The Import Address Table</h2>
-<p>The code of <code>malloc</code> is not inside the program. It is in a DLL that comes with Windows, and the program doesn't know in advance where in memory that DLL will be.</p>
-<p>So the program has a table with one address for each function it borrows, the Import Address Table. Windows fills it in when the program starts. A call to <code>malloc</code> looks up the address in the table and jumps there. If you change the address, the call goes somewhere else. That is what the cables in the demonstration show.</p>
+<section id="how" class="wrap how">
+  <h2>The Import Address Table</h2>
+  <p class="lead">The code of <code>malloc</code> is not inside the program. It is in a DLL that comes with Windows. So the program has a table with one address for each function it borrows, and Windows fills it in when the program starts. If you change an address in the table, the call goes somewhere else. That is what the cables show.</p>
 
-<h2>Finding the table</h2>
-<p>The headers of the program's own file are still in memory while it runs. They lead to a list of every DLL it uses, and each DLL has two matching lists: the names of the functions, and their addresses.</p>
-<ol class="chain" aria-label="The way to the table, with the values of a real run">
+  <div class="step">
+    <div><h3>Finding the table</h3>
+    <p>The headers of the program's own file are still in memory while it runs. They lead to a list of every DLL it uses, and each DLL has two matching lists: the names of the functions, and their addresses.</p>
+    <p>Each jump is checked against the size of the program, so a damaged header stops the search instead of crashing it.</p></div>
+    <ol class="chain" aria-label="The way to the table, with the values of a real run">
       <li><b>MZ</b><span>start of the program</span><i>+0</i></li>
       <li><b>PE</b><span>main headers</span><i>+80</i></li>
       <li><b>Imports</b><span>one entry per DLL</span><i>+F000</i></li>
       <li><b>malloc</b><span>the address to change</span><i>+F2F0</i></li>
     </ol>
-<p>Each jump is checked against the size of the program, so a damaged header stops the search instead of crashing it.</p>
+  </div>
 
-<h2>Choosing the right DLL</h2>
-<p>The example program imports from nine DLLs. One of them could have its own, unrelated function called <code>free</code>, and that one has to stay as it is. So malloc-debug first looks for the C runtime DLL that has the most of the four functions.</p>
-<ul class="dlls" aria-label="The DLLs of the example program">
+  <div class="step">
+    <div><h3>Choosing the right DLL</h3>
+    <p>The example program imports from nine DLLs. One of them could have its own, unrelated function called <code>free</code>, and that one has to stay as it is. So malloc-debug first looks for the C runtime DLL that has the most of the four functions.</p></div>
+    <ul class="dlls" aria-label="The DLLs of the example program">
       <li>KERNEL32</li><li>crt-environment</li><li class="hit">crt-heap <span>calloc, free, malloc, realloc</span></li><li>crt-locale</li><li>crt-math</li><li>crt-private</li><li>crt-runtime</li><li>crt-stdio</li><li>crt-string</li>
     </ul>
+  </div>
 
-<h2>Changing an address</h2>
-<p>Windows keeps the table read-only. malloc-debug makes that spot writable, puts in the address of its own function, and makes it read-only again.</p>
-<pre><code data-from="IAT.c">VirtualProtect(&amp;thunk-&gt;u1.Function,
+  <div class="step">
+    <div><h3>Changing an address</h3>
+    <p>Windows keeps the table read-only. malloc-debug makes that spot writable, puts in the address of its own function, and makes it read-only again.</p></div>
+    <pre><code data-from="IAT.c">VirtualProtect(&amp;thunk-&gt;u1.Function,
     sizeof(thunk-&gt;u1.Function), PAGE_READWRITE, &amp;oldProtect)
 …
 thunk-&gt;u1.Function = (ULONG_PTR)address;</code></pre>
+  </div>
 
-<h2>Recording the calls</h2>
-<p>From now on, a call to <code>malloc</code> arrives at the function below. It calls the real <code>malloc</code>, writes down the address and the size, and returns the block. The function for <code>free</code> removes the block from the list. The program itself doesn't notice.</p>
-<pre><code data-from="IAT.c">void *MallocDebug_malloc(size_t size) {
+  <div class="step">
+    <div><h3>Recording the calls</h3>
+    <p>From now on, a call to <code>malloc</code> arrives at this function. It calls the real <code>malloc</code>, writes down the address and the size, and returns the block. The function for <code>free</code> removes the block from the list.</p></div>
+    <pre><code data-from="IAT.c">void *MallocDebug_malloc(size_t size) {
     void *(*original)(size_t) =
         (void *(*)(size_t))patches[0].original_address;
     void *ptr = original(size);
     if (ptr != NULL) RecordAllocation(ptr, size);
     return ptr;
 }</code></pre>
+  </div>
 
-<h2>Reporting the leaks</h2>
-<p>At the end, the four original addresses go back into the table. The blocks that are still on the list were never freed.</p>
-<pre><code data-from="IAT.c">printf("memory leak: %p (%zu bytes)\n",
+  <div class="step">
+    <div><h3>Reporting the leaks</h3>
+    <p>At the end, the four original addresses go back into the table. The blocks that are still on the list were never freed.</p></div>
+    <pre><code data-from="IAT.c">printf("memory leak: %p (%zu bytes)\n",
     allocations[i].address, allocations[i].size);</code></pre>
+  </div>
+</section>
 
-<h2>Special cases</h2>
-<p>Following the normal calls was the easy part. These situations took more work, and the tests go through them:</p>
-<ul>
-  <li><b>realloc fails.</b> The old block still exists, so it stays on the list.</li>
-  <li><b>realloc to zero bytes.</b> Windows frees the block, so it isn't reported as a leak.</li>
-  <li><b>Starting fails halfway.</b> The addresses that were already changed are put back.</li>
-  <li><b>An address can't be put back.</b> It says so, and stopping again retries that one.</li>
-  <li><b>A block from before the start is freed.</b> You get a warning, and the block is still freed.</li>
-  <li><b>Windows reuses an old address.</b> The new block replaces the outdated entry.</li>
-</ul>
+<section class="wrap">
+  <h2>Special cases</h2>
+  <p class="lead">Following the normal calls was the easy part. These situations took more work, and the tests go through them.</p>
+  <dl class="cases">
+    <div><dt>realloc fails</dt><dd>The old block still exists, so it stays on the list.</dd></div>
+    <div><dt>realloc to zero bytes</dt><dd>Windows frees the block, so it isn't reported as a leak.</dd></div>
+    <div><dt>Starting fails halfway</dt><dd>The addresses that were already changed are put back.</dd></div>
+    <div><dt>An address can't be put back</dt><dd>It says so, and stopping again retries that one.</dd></div>
+    <div><dt>A block from before the start is freed</dt><dd>You get a warning, and the block is still freed.</dd></div>
+    <div><dt>Windows reuses an old address</dt><dd>The new block replaces the outdated entry.</dd></div>
+  </dl>
+</section>
 
-<h2 id="run">Running it</h2>
-<p>You need Windows and GCC (MinGW-w64):</p>
-<pre><code>git clone https://github.com/retr0sity/malloc-debug
+<section id="run" class="wrap run">
+  <div>
+    <h2>Running it</h2>
+    <p>You need Windows and GCC (MinGW-w64). The example leaves 100 bytes behind on purpose.</p>
+    <pre><code>git clone https://github.com/retr0sity/malloc-debug
 cd malloc-debug
 gcc -Wall -Wextra -O0 IAT.c -o iat.exe
 .\iat.exe</code></pre>
-<p>The example leaves 100 bytes behind on purpose. This is the end of a real run:</p>
-<pre class="real">test: realloc(NULL, 100)
+    <h3>What it can't do</h3>
+    <ul>
+      <li>It has to be compiled into the program it watches. It can't attach to other programs.</li>
+      <li>It only sees calls from the program itself, not from the DLLs it loads.</li>
+      <li>It remembers up to 1,024 blocks at a time.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>The end of a real run</h3>
+    <pre class="real">test: realloc(NULL, 100)
 allocation succeeded: 0000022A4D5A3C70
 
 test: realloc(ptr, 0)
@@ -128,14 +157,13 @@ checking for memory leaks
 <b>memory leak: 0000022A4D5A3C70 (100 bytes)
 new leaks: 1 blocks, 100 bytes</b>
 finished!</pre>
-
-<h2>What it can't do</h2>
-<ul>
-  <li>It has to be compiled into the program it watches. It can't attach to other programs.</li>
-  <li>It only sees calls from the program itself, not from the DLLs it loads.</li>
-  <li>It remembers up to 1,024 blocks at a time.</li>
-</ul>
-<p>I made it to learn from. For real projects, use an established tool such as <a href="https://drmemory.org/">Dr. Memory</a>.</p>
+  </div>
+</section>
 </main>
+
+<footer class="wrap">
+  <p>Made by <a href="https://retr0sity.github.io/">Ioannis Karkalas</a> to learn from. For real projects, use an established tool such as <a href="https://drmemory.org/">Dr. Memory</a>.</p>
+  <p><a href="https://github.com/retr0sity/malloc-debug">Read the code on GitHub</a></p>
+</footer>
 </body>
 </html>
