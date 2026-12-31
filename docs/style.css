@@ -109,7 +109,7 @@ h2 + .lead { margin-top: 14px; }
 .run { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; align-items: start; }
 .run > * { min-width: 0; }
 .run p, .run pre { margin-top: 12px; }
-.run h2 + p { color: var(--soft); }
+.run h2 + p, .run h3 + p { color: var(--soft); }
 .run div:first-child h3 { margin-top: 28px; }
 .run ul { padding-left: 1.2em; margin-top: 8px; color: var(--soft); }
 .run .real { background: var(--panel); border-color: var(--panel); color: var(--panel-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
