@@ -196,17 +196,16 @@
     draw(); place(0); show();
   }
 
-  // The same calls as main() in IAT.c
+  // A short story: make a block, resize it, free it, and forget the next one
   async function play() {
     reset();
     const mine = run, go = async (ms, what) => { if (mine === run) { what(); await wait(ms); } };
     playing = $('play').disabled = $('watch').disabled = true;
     show();
     await go(1900, toggle);
-    await go(1900, () => { print('realloc(NULL, 100)', 'call'); ring('realloc'); const b = { address: give(100), size: 100, by: 'realloc' }; debug.reallocated(null, 100, b.address); blocks.push(b); chosen = b; say('realloc without an old block works like malloc: 100 bytes, written down.'); show(); });
-    await go(1700, () => call('free'));
-    await go(1700, () => call('malloc', 100));
-    await go(1900, () => call('realloc', 0));
+    await go(1900, () => call('malloc', 100));
+    await go(1900, () => call('realloc', 200));
+    await go(1900, () => call('free'));
     await go(2200, () => { call('calloc', 100); say('This block is left behind on purpose.'); });
     await go(0, toggle);
     if (mine !== run) return;

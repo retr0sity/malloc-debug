@@ -146,6 +146,7 @@ gcc -Wall -Wextra -O0 IAT.c -o iat.exe
   </div>
   <div>
     <h3>The end of a real run</h3>
+    <p>The program tests two unusual calls. <code>realloc(NULL, 100)</code> works like <code>malloc(100)</code>, and on Windows <code>realloc(ptr, 0)</code> works like <code>free(ptr)</code>.</p>
     <pre class="real">test: realloc(NULL, 100)
 allocation succeeded: 0000022A4D5A3C70
 
