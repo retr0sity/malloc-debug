@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="model.js" defer></script>
 <script src="board.js" defer></script>
+<script src="https://retr0sity.github.io/stats.js" defer></script>
 </head>
 <body>
 <header class="top wrap">
@@ -36,9 +37,9 @@
   <p class="try">Press <b>Start watching</b> and see where the cables go. Then press <b>malloc</b> a few times, free one of the blocks, and press <b>Stop and check</b>.</p>
   <div class="demo">
     <div class="bar">
-      <button id="watch" class="main" type="button">Start watching</button>
-      <button id="play" type="button">Play the example</button>
-      <button id="reset" type="button">Reset</button>
+      <button data-stat="Start or stop watching" id="watch" class="main" type="button">Start watching</button>
+      <button data-stat="Play the example" id="play" type="button">Play the example</button>
+      <button data-stat="Reset" id="reset" type="button">Reset</button>
       <p id="says" role="status">The four calls go straight to Windows. Allocate something, or start watching first.</p>
     </div>
     <div id="board" role="img" aria-label="Your program calls malloc, calloc, realloc and free through its import table. The calls go straight to Windows."></div>
@@ -46,8 +47,8 @@
       <div class="calls">
         <h3>Your program</h3>
         <label>Bytes <input id="size" type="number" min="1" max="4096" value="100" inputmode="numeric"></label>
-        <div class="row"><button type="button" data-call="malloc">malloc</button><button type="button" data-call="calloc">calloc</button></div>
-        <div class="row"><button type="button" data-call="realloc">realloc</button><button type="button" data-call="free">free</button></div>
+        <div class="row" data-stat="Press {call}"><button type="button" data-call="malloc">malloc</button><button type="button" data-call="calloc">calloc</button></div>
+        <div class="row" data-stat="Press {call}"><button type="button" data-call="realloc">realloc</button><button type="button" data-call="free">free</button></div>
         <p class="hint" id="picked">realloc and free use the block you select.</p>
       </div>
       <div class="heap">
@@ -164,7 +165,7 @@ finished!</pre>
 
 <footer class="wrap">
   <p>Made by <a href="https://retr0sity.github.io/">Ioannis Karkalas</a> to learn from. For real projects, use an established tool such as <a href="https://drmemory.org/">Dr. Memory</a>.</p>
-  <p><a href="https://github.com/retr0sity/malloc-debug">Read the code on GitHub</a></p>
+  <p><a href="https://github.com/retr0sity/malloc-debug">Read the code on GitHub</a> · <a href="https://retr0sity.github.io/privacy/">Privacy</a></p>
 </footer>
 </body>
 </html>
